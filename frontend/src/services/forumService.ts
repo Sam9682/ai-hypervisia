@@ -10,6 +10,7 @@ export interface Topic {
   created_at: string;
   updated_at: string;
   post_count: number;
+  last_post_at?: string | null;
 }
 
 export interface Post {

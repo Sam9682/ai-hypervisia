@@ -9,7 +9,7 @@ Validates Requirements 3.1, 3.2, 3.3, 3.4, 10.2
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, case
 from app.database import get_db
 from app.models import User, Topic, Post
 from app.forum.dependencies import get_verified_member, get_administrator
@@ -68,7 +68,10 @@ async def list_topics_public(
     # Query topics with post count
     topics = db.query(
         Topic,
-        func.count(Post.id).label('post_count')
+        func.count(Post.id).label('post_count'),
+        func.max(
+            case((Post.is_hidden == False, Post.created_at), else_=None)  # noqa: E712
+        ).label('last_post_at')
     ).outerjoin(
         Post, Topic.id == Post.topic_id
     ).group_by(
@@ -80,7 +83,7 @@ async def list_topics_public(
     
     # Build response with author names
     result = []
-    for topic, post_count in topics:
+    for topic, post_count, last_post_at in topics:
         author = db.query(User).filter(User.id == topic.author_id).first()
         author_name = f"{author.first_name} {author.last_name}" if author else "Unknown"
         
@@ -93,7 +96,8 @@ async def list_topics_public(
             is_locked=topic.is_locked,
             created_at=topic.created_at,
             updated_at=topic.updated_at,
-            post_count=post_count
+            post_count=post_count,
+            last_post_at=last_post_at
         ))
     
     return result
@@ -121,7 +125,10 @@ async def list_topics(
     # Query topics with post count
     topics = db.query(
         Topic,
-        func.count(Post.id).label('post_count')
+        func.count(Post.id).label('post_count'),
+        func.max(
+            case((Post.is_hidden == False, Post.created_at), else_=None)  # noqa: E712
+        ).label('last_post_at')
     ).outerjoin(
         Post, Topic.id == Post.topic_id
     ).group_by(
@@ -133,7 +140,7 @@ async def list_topics(
     
     # Build response with author names
     result = []
-    for topic, post_count in topics:
+    for topic, post_count, last_post_at in topics:
         author = db.query(User).filter(User.id == topic.author_id).first()
         author_name = f"{author.first_name} {author.last_name}" if author else "Unknown"
         
@@ -146,7 +153,8 @@ async def list_topics(
             is_locked=topic.is_locked,
             created_at=topic.created_at,
             updated_at=topic.updated_at,
-            post_count=post_count
+            post_count=post_count,
+            last_post_at=last_post_at
         ))
     
     return result

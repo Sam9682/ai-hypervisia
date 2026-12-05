@@ -229,7 +229,13 @@ export const HomePage = () => {
                       <div className="flex items-center text-xs text-slate-500">
                         <span>{topic.author_name}</span>
                         <span className="mx-2">•</span>
-                        <span>{formatDate(topic.created_at)}</span>
+                        <span>Créé le {formatDate(topic.created_at)}</span>
+                        {topic.last_post_at && (
+                          <>
+                            <span className="mx-2">•</span>
+                            <span>Dernier message le {formatDate(topic.last_post_at)}</span>
+                          </>
+                        )}
                       </div>
                     </Link>
                     <div className="ml-4 flex-shrink-0 flex items-center gap-2">

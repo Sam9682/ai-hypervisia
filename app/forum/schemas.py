@@ -41,6 +41,7 @@ class TopicResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     post_count: int = 0
+    last_post_at: datetime | None = None
     
     class Config:
         from_attributes = True
